@@ -90,3 +90,62 @@ abstract class Account {
         }
     }
 }
+class SavingsAccount extends Account implements Interest {
+    final double MIN_BAL = 1000;
+    double rate = 4.0;
+
+    SavingsAccount(int accNo, String name, double balance) {
+        super(accNo, name, balance);
+    }
+
+    String getType() {
+        return "Savings";
+    }
+
+    // savings account must keep minimum balance
+    void withdraw(double amt) throws InsufficientBalanceException {
+        if (balance - amt < MIN_BAL) {
+            throw new InsufficientBalanceException("Minimum balance of 1000 must be maintained");
+        }
+        balance = balance - amt;
+        history.add(new Transaction("Withdraw", amt, balance));
+        System.out.println("Amount withdrawn. Balance = " + balance);
+    }
+
+    public double calculateInterest() {
+        return balance * rate / 100;
+    }
+
+    void display() {
+        super.display();
+        System.out.println("Interest   : " + calculateInterest() + " per year");
+    }
+}
+
+class CurrentAccount extends Account {
+    double overdraft = 10000;
+
+    CurrentAccount(int accNo, String name, double balance) {
+        super(accNo, name, balance);
+    }
+
+    String getType() {
+        return "Current";
+    }
+
+    // current account can go negative upto overdraft limit
+    void withdraw(double amt) throws InsufficientBalanceException {
+        if (balance - amt < -overdraft) {
+            throw new InsufficientBalanceException("Overdraft limit crossed");
+        }
+        balance = balance - amt;
+        history.add(new Transaction("Withdraw", amt, balance));
+        System.out.println("Amount withdrawn. Balance = " + balance);
+    }
+
+    void display() {
+        super.display();
+        System.out.println("Overdraft  : " + overdraft);
+    }
+}
+
